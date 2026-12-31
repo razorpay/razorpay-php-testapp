@@ -31,7 +31,7 @@ $displayAmount = $amount = $orderData['amount'];
 
 if ($displayCurrency !== 'INR')
 {
-    $url = "https://api.fixer.io/latest?symbols=$displayCurrency&base=INR";
+    $url = "https://allratestoday.com/api/compat/exchangeratesapi/latest?symbols=$displayCurrency&base=INR";
     $exchange = json_decode(file_get_contents($url), true);
 
     $displayAmount = $exchange['rates'][$displayCurrency] * $amount / 100;
