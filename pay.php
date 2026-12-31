@@ -32,9 +32,20 @@ $displayAmount = $amount = $orderData['amount'];
 if ($displayCurrency !== 'INR')
 {
     $url = "https://allratestoday.com/api/compat/exchangeratesapi/latest?symbols=$displayCurrency&base=INR";
-    $exchange = json_decode(file_get_contents($url), true);
+    $context = stream_context_create(['http' => ['timeout' => 3]]);
+    $exchange = json_decode(@file_get_contents($url, false, $context), true);
 
-    $displayAmount = $exchange['rates'][$displayCurrency] * $amount / 100;
+    $rate = isset($exchange['rates'][$displayCurrency]) ? $exchange['rates'][$displayCurrency] : null;
+
+    if ((is_int($rate) or is_float($rate)) and $rate > 0)
+    {
+        $displayAmount = $rate * $amount / 100;
+    }
+    else
+    {
+        // No usable rate: show the order in INR only
+        $displayCurrency = 'INR';
+    }
 }
 
 $checkout = 'automatic';
